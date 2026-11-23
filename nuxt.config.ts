@@ -21,7 +21,7 @@ export default defineNuxtConfig({
       secretKey: ''
     },
     public: {
-      turnstileSiteKey: ''
+      turnstileSiteKey: '0x4AAAAAAFt8BwHdU0LF37aX'
     }
   },
   devtools: { enabled: true },

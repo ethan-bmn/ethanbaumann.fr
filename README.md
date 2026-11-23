@@ -151,7 +151,7 @@ In production, configure these variables in the hosting platform:
 | `NUXT_SMTP_PASSWORD` | Mailbox password, not the OVH account password |
 | `NUXT_CONTACT_TO` | Recipient address; defaults to `contact@ethanbaumann.fr` |
 | `NUXT_CONTACT_ORIGIN` | Public origin without a trailing slash; defaults to `https://ethanbaumann.fr` |
-| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Public site key for your Cloudflare Turnstile widget |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Public site key; defaults to the configured ethanbaumann.fr widget |
 | `NUXT_TURNSTILE_SECRET_KEY` | Private secret key for the same widget |
 
 SMTP settings and the Turnstile secret are private runtime configuration and
@@ -172,14 +172,15 @@ buttons scroll to it. `/contact` also uses the same form.
 
 ### Cloudflare Turnstile
 
-In the [Cloudflare dashboard](https://dash.cloudflare.com/), open Turnstile and
-create a **Managed** widget. Add `ethanbaumann.fr` to its allowed hostnames (and
-any other hostname you actually serve). Put the site key in
-`NUXT_PUBLIC_TURNSTILE_SITE_KEY` and the secret key in
-`NUXT_TURNSTILE_SECRET_KEY` in `.env` or the hosting platform's environment.
-Restart Nuxt or recreate the Compose container after changing them. The secret
-stays on the server. Pages are server-rendered so the public site key can be
-changed at runtime without rebuilding the Docker image.
+The existing **Managed** widget uses site key
+`0x4AAAAAAFt8BwHdU0LF37aX`, which is configured as the application default.
+Confirm that `ethanbaumann.fr` is an allowed hostname in the
+[Cloudflare dashboard](https://dash.cloudflare.com/), then store its secret key
+as `NUXT_TURNSTILE_SECRET_KEY` in `.env` or the hosting platform's environment.
+Set `NUXT_PUBLIC_TURNSTILE_SITE_KEY` only to override the configured public key.
+Restart Nuxt or recreate the Compose container after changing runtime variables.
+The secret stays on the server. Pages are server-rendered so a public site-key
+override can be applied at runtime without rebuilding the Docker image.
 
 Submission stays disabled until the challenge supplies a token. The server
 validates it with Cloudflare before sending email, including its hostname
