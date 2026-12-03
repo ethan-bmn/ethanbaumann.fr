@@ -6,27 +6,58 @@ const ready = ref(false)
 const loading = ref(true)
 let destroyed = false
 let dispose: (() => void) | undefined
+let desktopQuery: MediaQueryList | undefined
+let sceneVersion = 0
 
-onMounted(async () => {
+async function enableScene() {
+  const query = desktopQuery
+  if (dispose || !query?.matches) return
+  const version = ++sceneVersion
+  loading.value = true
+
   try {
     const { createLogoScene } = await import('~/utils/logo-scene')
-    if (destroyed || !host.value) return
-    dispose = await createLogoScene(host.value, value => {
-      if (!destroyed) {
+    if (destroyed || version !== sceneVersion || !query.matches || !host.value) return
+    const cleanup = await createLogoScene(host.value, value => {
+      if (!destroyed && version === sceneVersion) {
         ready.value = value
         loading.value = false
       }
     })
-    if (destroyed) dispose()
+    if (destroyed || version !== sceneVersion || !query.matches) cleanup()
+    else dispose = cleanup
   } catch {
     // Keep the original artwork when WebGL or the model cannot load.
-    ready.value = false
-    loading.value = false
+    if (version === sceneVersion) {
+      ready.value = false
+      loading.value = false
+    }
   }
+}
+
+function updateScene() {
+  if (desktopQuery?.matches) {
+    void enableScene()
+    return
+  }
+
+  sceneVersion++
+  dispose?.()
+  dispose = undefined
+  ready.value = false
+  loading.value = false
+}
+
+onMounted(() => {
+  desktopQuery = matchMedia('(min-width: 701px)')
+  desktopQuery.addEventListener('change', updateScene)
+  updateScene()
 })
 
 onBeforeUnmount(() => {
   destroyed = true
+  sceneVersion++
+  desktopQuery?.removeEventListener('change', updateScene)
   dispose?.()
 })
 </script>
@@ -49,7 +80,17 @@ onBeforeUnmount(() => {
 .logo-model[data-ready] :deep(canvas) { opacity: 1; }
 .logo-model[data-ready] .logo { visibility: hidden; }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@keyframes mobile-logo-reveal {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-8%) scale(.94); }
+  65% { opacity: 1; clip-path: inset(0); transform: translateX(0) scale(1.035); }
+  100% { opacity: 1; clip-path: inset(0); transform: translateX(0) scale(1); }
+}
+
+@media (max-width: 700px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .logo { animation: mobile-logo-reveal 1.35s cubic-bezier(.22, 1, .36, 1) both; }
+}
+
+@media (min-width: 701px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .logo-model[data-loading] .logo { visibility: hidden; }
   .logo-model[data-loading] .logo-opening { display: block; }
 }
