@@ -80,14 +80,27 @@ onBeforeUnmount(() => {
 .logo-model[data-ready] :deep(canvas) { opacity: 1; }
 .logo-model[data-ready] .logo { visibility: hidden; }
 
-@keyframes mobile-logo-reveal {
-  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-8%) scale(.94); }
-  65% { opacity: 1; clip-path: inset(0); transform: translateX(0) scale(1.035); }
-  100% { opacity: 1; clip-path: inset(0); transform: translateX(0) scale(1); }
+@keyframes mobile-logo-opening-turn {
+  0%, 22% { opacity: 1; transform: perspective(900px) rotateX(0) rotateY(0) rotateZ(0) scale(1); }
+  68% { opacity: 1; transform: perspective(900px) rotateX(-8deg) rotateY(-52deg) rotateZ(2deg) scale(.95); }
+  84%, 100% { opacity: 0; transform: perspective(900px) rotateX(-8deg) rotateY(-52deg) rotateZ(2deg) scale(.95); }
+}
+
+@keyframes mobile-logo-model-turn {
+  0%, 52% { opacity: 0; transform: perspective(900px) rotateX(-8deg) rotateY(-52deg) rotateZ(2deg) scale(.95); }
+  68% { opacity: .35; transform: perspective(900px) rotateX(-8deg) rotateY(-52deg) rotateZ(2deg) scale(.95); }
+  86% { opacity: 1; transform: perspective(900px) rotateX(1deg) rotateY(5deg) rotateZ(0) scale(1.045); }
+  100% { opacity: 1; transform: perspective(900px) rotateX(0) rotateY(0) rotateZ(0) scale(1); }
 }
 
 @media (max-width: 700px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .logo { animation: mobile-logo-reveal 1.35s cubic-bezier(.22, 1, .36, 1) both; }
+  .logo, .logo-opening {
+    transform-origin: center;
+    backface-visibility: hidden;
+  }
+
+  .logo { animation: mobile-logo-model-turn 2.3s cubic-bezier(.65, 0, .35, 1) both; }
+  .logo-opening { display: block; animation: mobile-logo-opening-turn 2.3s cubic-bezier(.65, 0, .35, 1) both; }
 }
 
 @media (min-width: 701px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
